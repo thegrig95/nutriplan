@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NutriPlan Pro</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'><text y='28' font-size='28'>🥗</text></svg>">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f2f5}
+input,select,button{font-family:inherit}
+input:focus,select:focus{border-color:#059669!important;outline:none}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:#ccc;border-radius:4px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const{useState,useMemo}=React;
+
+const F=[
+{n:"Pasta di semola cotta",k:131,p:4.5,c:27,g:0.6},{n:"Pasta integrale cotta",k:124,p:5.3,c:25,g:0.5},
+{n:"Riso bianco cotto",k:130,p:2.7,c:28,g:0.3},{n:"Riso integrale cotto",k:123,p:2.7,c:26,g:1.0},
+{n:"Pane bianco",k:265,p:9,c:49,g:3.2},{n:"Pane integrale",k:247,p:13,c:41,g:3.4},
+{n:"Fette biscottate",k:408,p:11,c:72,g:8},{n:"Crackers",k:428,p:10,c:68,g:13},
+{n:"Cornflakes",k:357,p:7,c:84,g:0.9},{n:"Fiocchi d'avena",k:379,p:13,c:67,g:6.5},
+{n:"Farina 00",k:361,p:11,c:73,g:1},{n:"Cous cous cotto",k:112,p:3.8,c:23,g:0.2},
+{n:"Petto di pollo",k:165,p:31,c:0,g:3.6},{n:"Coscia di pollo",k:209,p:26,c:0,g:11},
+{n:"Petto di tacchino",k:135,p:30,c:0,g:1},{n:"Manzo magro",k:250,p:26,c:0,g:15},
+{n:"Vitello",k:172,p:24,c:0,g:8},{n:"Maiale lombo",k:143,p:27,c:0,g:3.5},
+{n:"Coniglio",k:136,p:20,c:0,g:6},{n:"Hamburger bovino",k:254,p:17,c:0,g:20},
+{n:"Salmone",k:208,p:20,c:0,g:13},{n:"Tonno al naturale",k:116,p:26,c:0,g:1},
+{n:"Tonno sott'olio sgocciolato",k:192,p:29,c:0,g:8},{n:"Merluzzo",k:82,p:18,c:0,g:0.7},
+{n:"Orata",k:121,p:20,c:0,g:4.5},{n:"Branzino",k:97,p:18,c:0,g:2.6},
+{n:"Sgombro",k:205,p:19,c:0,g:14},{n:"Gamberi",k:85,p:20,c:0.2,g:0.5},
+{n:"Calamari",k:92,p:16,c:3,g:1.4},{n:"Vongole",k:72,p:11,c:2.6,g:1.7},
+{n:"Uovo intero",k:155,p:13,c:1.1,g:11},{n:"Albume d'uovo",k:52,p:11,c:0.7,g:0.2},
+{n:"Latte intero",k:61,p:3.2,c:4.8,g:3.3},{n:"Latte parz. scremato",k:46,p:3.3,c:4.8,g:1.6},
+{n:"Latte scremato",k:33,p:3.4,c:4.9,g:0.1},{n:"Yogurt naturale intero",k:61,p:3.5,c:4.7,g:3.3},
+{n:"Yogurt greco intero",k:115,p:6.4,c:4.0,g:9.1},{n:"Yogurt greco 0%",k:57,p:10,c:4,g:0.2},
+{n:"Mozzarella",k:280,p:22,c:2.2,g:20},{n:"Mozzarella light",k:206,p:25,c:2,g:11},
+{n:"Parmigiano Reggiano",k:431,p:38,c:0,g:29},{n:"Grana Padano",k:398,p:33,c:0,g:29},
+{n:"Ricotta vaccina",k:174,p:11,c:3,g:13},{n:"Ricotta light",k:110,p:12,c:4,g:5},
+{n:"Feta",k:264,p:14,c:4,g:21},{n:"Crescenza",k:300,p:18,c:2,g:25},
+{n:"Burrata",k:321,p:15,c:1,g:29},{n:"Prosciutto crudo",k:271,p:26,c:0,g:18},
+{n:"Prosciutto cotto",k:215,p:19,c:1,g:15},{n:"Bresaola",k:151,p:32,c:0,g:2.6},
+{n:"Mortadella",k:311,p:15,c:1.5,g:27},{n:"Salame",k:398,p:22,c:1,g:34},
+{n:"Pomodoro fresco",k:18,p:0.9,c:3.9,g:0.2},{n:"Zucchina",k:17,p:1.2,c:3.1,g:0.3},
+{n:"Carota",k:41,p:0.9,c:10,g:0.2},{n:"Spinaci",k:23,p:2.9,c:3.6,g:0.4},
+{n:"Broccoli",k:34,p:2.8,c:7,g:0.4},{n:"Lattuga",k:15,p:1.4,c:2.9,g:0.2},
+{n:"Peperone",k:31,p:1,c:6,g:0.3},{n:"Melanzana",k:25,p:1,c:6,g:0.2},
+{n:"Finocchio",k:31,p:1.2,c:7,g:0.2},{n:"Cipolla",k:40,p:1,c:9,g:0.1},
+{n:"Funghi champignon",k:22,p:3.1,c:3.3,g:0.3},{n:"Patata",k:77,p:2,c:17,g:0.1},
+{n:"Insalata mista",k:20,p:1.5,c:3,g:0.3},{n:"Rucola",k:25,p:2.6,c:3.7,g:0.7},
+{n:"Fagioli borlotti cotti",k:127,p:9,c:22,g:0.5},{n:"Lenticchie cotte",k:116,p:9,c:20,g:0.4},
+{n:"Ceci cotti",k:164,p:9,c:27,g:2.6},{n:"Piselli",k:81,p:5.4,c:14,g:0.4},
+{n:"Edamame",k:121,p:12,c:9,g:5},{n:"Mela",k:52,p:0.3,c:14,g:0.2},
+{n:"Banana",k:89,p:1.1,c:23,g:0.3},{n:"Arancia",k:47,p:0.9,c:12,g:0.1},
+{n:"Fragole",k:32,p:0.7,c:7.7,g:0.3},{n:"Kiwi",k:61,p:1.1,c:15,g:0.5},
+{n:"Pera",k:57,p:0.4,c:15,g:0.1},{n:"Pesca",k:39,p:0.9,c:10,g:0.3},
+{n:"Uva",k:69,p:0.7,c:18,g:0.2},{n:"Avocado",k:160,p:2,c:9,g:15},
+{n:"Mandorle",k:579,p:21,c:22,g:50},{n:"Noci",k:654,p:15,c:14,g:65},
+{n:"Nocciole",k:628,p:15,c:17,g:61},{n:"Arachidi",k:567,p:26,c:16,g:49},
+{n:"Semi di chia",k:486,p:17,c:42,g:31},{n:"Olio d'oliva",k:884,p:0,c:0,g:100},
+{n:"Burro",k:717,p:0.9,c:0.1,g:81},{n:"Pesto alla genovese",k:396,p:5,c:5,g:39},
+{n:"Salsa di pomodoro",k:29,p:1.3,c:5,g:0.4},{n:"Aceto balsamico",k:88,p:0.5,c:17,g:0},
+{n:"Cioccolato fondente 70%",k:598,p:7.8,c:46,g:43},{n:"Miele",k:304,p:0.3,c:82,g:0},
+{n:"Marmellata",k:250,p:0.4,c:62,g:0.1},{n:"Zucchero",k:387,p:0,c:100,g:0},
+{n:"Quinoa cotta",k:120,p:4.4,c:21,g:1.9},{n:"Tofu",k:76,p:8,c:1.9,g:4.8},
+{n:"Hummus",k:166,p:8,c:14,g:10},{n:"Barretta proteica",k:350,p:30,c:35,g:10},
+{n:"Gallette di riso",k:387,p:7,c:85,g:2.8},{n:"Burro d'arachidi",k:588,p:25,c:20,g:50},
+// --- 100 alimenti aggiuntivi ---
+{n:"Tortellini freschi",k:300,p:12,c:40,g:10},{n:"Gnocchi di patata",k:133,p:3.5,c:28,g:0.8},
+{n:"Polenta cotta",k:64,p:1.5,c:14,g:0.3},{n:"Pizza margherita",k:271,p:12,c:33,g:10},
+{n:"Focaccia",k:280,p:7,c:38,g:11},{n:"Cornetto/Brioche",k:406,p:8,c:48,g:20},
+{n:"Grissini",k:433,p:12,c:68,g:14},{n:"Pasta all'uovo secca",k:368,p:13,c:70,g:3.5},
+{n:"Riso basmati cotto",k:121,p:3,c:26,g:0.4},{n:"Orzo perlato cotto",k:123,p:2.3,c:28,g:0.4},
+{n:"Farro cotto",k:127,p:5,c:27,g:0.7},{n:"Piadina",k:312,p:8,c:48,g:10},
+{n:"Agnello coscia",k:258,p:25,c:0,g:17},{n:"Anatra",k:337,p:19,c:0,g:28},
+{n:"Fegato bovino",k:135,p:20,c:4,g:4},{n:"Salsiccia fresca",k:304,p:15,c:1,g:27},
+{n:"Arista di maiale",k:157,p:28,c:0,g:5},{n:"Pollo arrosto con pelle",k:239,p:27,c:0,g:14},
+{n:"Cotoletta impanata",k:230,p:18,c:12,g:13},{n:"Straccetti di manzo",k:143,p:22,c:0,g:6},
+{n:"Acciughe",k:131,p:20,c:0,g:5},{n:"Sardine",k:208,p:25,c:0,g:11},
+{n:"Pesce spada",k:121,p:20,c:0,g:4.5},{n:"Sogliola",k:86,p:17,c:0,g:1.9},
+{n:"Trota",k:119,p:21,c:0,g:3.5},{n:"Cozze",k:86,p:12,c:3.7,g:2},
+{n:"Polpo",k:82,p:15,c:2,g:1},{n:"Baccalà ammollato",k:95,p:21,c:0,g:0.7},
+{n:"Mascarpone",k:429,p:5,c:3,g:44},{n:"Scamorza",k:334,p:25,c:1,g:25},
+{n:"Pecorino romano",k:387,p:32,c:0,g:28},{n:"Provolone",k:351,p:26,c:2,g:27},
+{n:"Emmental",k:379,p:29,c:0,g:29},{n:"Fiocchi di latte",k:98,p:11,c:3.4,g:4.3},
+{n:"Yogurt alla frutta",k:82,p:3.5,c:13,g:1.8},{n:"Panna da cucina",k:292,p:2.5,c:3.5,g:30},
+{n:"Latte di mandorla",k:24,p:0.5,c:3,g:1.1},{n:"Latte di soia",k:33,p:3,c:1.5,g:1.8},
+{n:"Latte di avena",k:46,p:1,c:7,g:1.5},{n:"Speck",k:303,p:28,c:0,g:20},
+{n:"Coppa/Capocollo",k:398,p:24,c:0,g:33},{n:"Pancetta",k:458,p:14,c:0,g:45},
+{n:"Würstel",k:274,p:12,c:2,g:24},{n:"Fesa di tacchino",k:104,p:22,c:0,g:1.5},
+{n:"Asparagi",k:20,p:2.2,c:3.9,g:0.1},{n:"Cavolfiore",k:25,p:2,c:5,g:0.3},
+{n:"Cavolo cappuccio",k:25,p:1.3,c:6,g:0.1},{n:"Carciofo",k:47,p:3.3,c:11,g:0.2},
+{n:"Cetriolo",k:16,p:0.7,c:3.6,g:0.1},{n:"Sedano",k:16,p:0.7,c:3,g:0.2},
+{n:"Zucca",k:26,p:1,c:7,g:0.1},{n:"Mais dolce",k:86,p:3.3,c:19,g:1.2},
+{n:"Olive verdi",k:145,p:1,c:4,g:15},{n:"Pomodori secchi",k:258,p:14,c:44,g:3},
+{n:"Radicchio",k:23,p:1.4,c:4,g:0.3},{n:"Fagiolini",k:31,p:1.8,c:7,g:0.2},
+{n:"Fave cotte",k:62,p:5,c:10,g:0.3},{n:"Fagioli cannellini cotti",k:91,p:6,c:16,g:0.5},
+{n:"Soia cotta",k:147,p:13,c:11,g:7},{n:"Ananas",k:50,p:0.5,c:13,g:0.1},
+{n:"Mango",k:60,p:0.8,c:15,g:0.4},{n:"Cocco fresco",k:354,p:3.3,c:15,g:33},
+{n:"Lamponi",k:52,p:1.2,c:12,g:0.7},{n:"Mirtilli",k:57,p:0.7,c:14,g:0.3},
+{n:"Ciliegia",k:63,p:1.1,c:16,g:0.2},{n:"Albicocca",k:48,p:1.4,c:11,g:0.4},
+{n:"Mandarino",k:53,p:0.8,c:13,g:0.3},{n:"Anguria",k:30,p:0.6,c:8,g:0.2},
+{n:"Melone",k:34,p:0.8,c:8,g:0.2},{n:"Fico fresco",k:74,p:0.8,c:19,g:0.3},
+{n:"Dattero secco",k:277,p:1.8,c:75,g:0.2},{n:"Prugna",k:46,p:0.7,c:11,g:0.3},
+{n:"Pistacchi",k:562,p:20,c:28,g:45},{n:"Anacardi",k:553,p:18,c:30,g:44},
+{n:"Semi di lino",k:534,p:18,c:29,g:42},{n:"Semi di zucca",k:559,p:30,c:11,g:49},
+{n:"Pinoli",k:673,p:14,c:13,g:68},{n:"Uvetta",k:299,p:3,c:79,g:0.5},
+{n:"Maionese",k:680,p:1,c:1,g:75},{n:"Ketchup",k:112,p:1.7,c:26,g:0.3},
+{n:"Olio di semi",k:900,p:0,c:0,g:100},{n:"Salsa di soia",k:53,p:8,c:5,g:0},
+{n:"Tahina",k:595,p:17,c:21,g:54},{n:"Succo d'arancia",k:45,p:0.7,c:10,g:0.2},
+{n:"Birra",k:43,p:0.5,c:3.6,g:0},{n:"Vino rosso",k:83,p:0.1,c:2.6,g:0},
+{n:"Biscotti secchi",k:416,p:7,c:73,g:11},{n:"Gelato alla crema",k:201,p:4,c:24,g:10},
+{n:"Nutella",k:539,p:6,c:56,g:31},{n:"Granola",k:471,p:10,c:64,g:20},
+{n:"Whey protein polvere",k:400,p:80,c:8,g:6},{n:"Cioccolato al latte",k:535,p:8,c:59,g:30},
+{n:"Pane di segale",k:259,p:8.5,c:48,g:3.3},{n:"Tortilla di mais",k:218,p:5.7,c:44,g:2.8},
+{n:"Müsli",k:363,p:10,c:66,g:7},{n:"Panna cotta",k:194,p:3,c:20,g:11},
+{n:"Cracker integrali",k:415,p:10,c:65,g:14},{n:"Tiramisù",k:283,p:5,c:32,g:15},
+];
+
+const PALS=[{id:"sed",l:"Sedentario",v:1.2},{id:"leg",l:"Legg. attivo",v:1.375},{id:"mod",l:"Mod. attivo",v:1.55},{id:"mol",l:"Molto attivo",v:1.725},{id:"ext",l:"Estr. attivo",v:1.9}];
+const GOALS=[{id:"dim",l:"Dimagrimento",v:-0.15},{id:"man",l:"Mantenimento",v:0},{id:"aum",l:"Aumento massa",v:0.15}];
+const MTS=[{id:"col",l:"Colazione",e:"🌅"},{id:"pra",l:"Pranzo",e:"☀️"},{id:"cen",l:"Cena",e:"🌙"},{id:"spu",l:"Spuntini",e:"🍎"}];
+
+function App(){
+  const[tab,setTab]=useState("val");
+  const[name,setName]=useState("");
+  const[sex,setSex]=useState("M");
+  const[age,setAge]=useState(30);
+  const[wt,setWt]=useState(70);
+  const[ht,setHt]=useState(170);
+  const[palId,setPalId]=useState("mod");
+  const[goalId,setGoalId]=useState("man");
+  const[pp,setPp]=useState(20);
+  const[cp,setCp]=useState(50);
+  const[fp,setFp]=useState(30);
+  const[meals,setMeals]=useState({col:[],pra:[],cen:[],spu:[]});
+  const[sq,setSq]=useState("");
+  const[am,setAm]=useState("col");
+  const[qty,setQty]=useState(100);
+  const[picked,setPicked]=useState(null);
+  const[drop,setDrop]=useState(false);
+  const[recs,setRecs]=useState([]);
+  const[making,setMaking]=useState(false);
+  const[rn,setRn]=useState("");
+  const[rs,setRs]=useState(4);
+  const[ring,setRing]=useState([]);
+  const[rsq,setRsq]=useState("");
+  const[rqty,setRqty]=useState(100);
+  const[rpick,setRpick]=useState(null);
+  const[rdrop,setRdrop]=useState(false);
+  const[expRec,setExpRec]=useState(null);
+  const[editId,setEditId]=useState(null);
+
+  const pal=PALS.find(x=>x.id===palId)?.v||1.55;
+  const gMul=GOALS.find(x=>x.id===goalId)?.v||0;
+  const bmr=sex==="M"?66.5+13.75*wt+5.003*ht-6.755*age:655.1+9.563*wt+1.85*ht-4.676*age;
+  const tdee=bmr*pal;
+  const tgt=tdee*(1+gMul);
+  const bmi=wt/((ht/100)**2);
+  const mGr={p:tgt*pp/400,c:tgt*cp/400,g:tgt*fp/900};
+  const pSum=pp+cp+fp;
+  const bmiCat=bmi<18.5?"Sottopeso":bmi<25?"Normopeso":bmi<30?"Sovrappeso":"Obesità";
+  const bmiClr=bmi<18.5?"#3b82f6":bmi<25?"#059669":bmi<30?"#f59e0b":"#ef4444";
+
+  const allFoods=useMemo(()=>{
+    const rf=recs.map(r=>{
+      const t=r.ing.reduce((a,i)=>({k:a.k+i.k*i.qty/100,p:a.p+i.p*i.qty/100,c:a.c+i.c*i.qty/100,g:a.g+i.g*i.qty/100,w:a.w+i.qty}),{k:0,p:0,c:0,g:0,w:0});
+      const f=t.w>0?100/t.w:0;
+      return{n:"📋 "+r.nm,k:+(t.k*f).toFixed(1),p:+(t.p*f).toFixed(1),c:+(t.c*f).toFixed(1),g:+(t.g*f).toFixed(1)};
+    });
+    return[...F,...rf];
+  },[recs]);
+
+  const res=useMemo(()=>sq.length<2?[]:allFoods.filter(f=>f.n.toLowerCase().includes(sq.toLowerCase())).slice(0,10),[sq,allFoods]);
+  const rres=useMemo(()=>rsq.length<2?[]:F.filter(f=>f.n.toLowerCase().includes(rsq.toLowerCase())).slice(0,10),[rsq]);
+
+  const dTot=useMemo(()=>{
+    let k=0,p=0,c=0,g=0;
+    Object.values(meals).forEach(a=>a.forEach(i=>{k+=i.k*i.qty/100;p+=i.p*i.qty/100;c+=i.c*i.qty/100;g+=i.g*i.qty/100;}));
+    return{k,p,c,g};
+  },[meals]);
+
+  const rTot=useMemo(()=>{
+    if(!ring.length)return null;
+    return ring.reduce((a,i)=>({k:a.k+i.k*i.qty/100,p:a.p+i.p*i.qty/100,c:a.c+i.c*i.qty/100,g:a.g+i.g*i.qty/100,w:a.w+i.qty}),{k:0,p:0,c:0,g:0,w:0});
+  },[ring]);
+
+  const addFood=()=>{
+    if(!picked)return;
+    setMeals(prev=>({...prev,[am]:[...prev[am],{...picked,qty,id:Date.now()}]}));
+    setPicked(null);setSq("");setQty(100);setDrop(false);
+  };
+  const rmFood=(mid,fid)=>setMeals(prev=>({...prev,[mid]:prev[mid].filter(x=>x.id!==fid)}));
+
+  const addIng=()=>{
+    if(!rpick)return;
+    setRing(prev=>[...prev,{...rpick,qty:rqty,id:Date.now()}]);
+    setRpick(null);setRsq("");setRqty(100);setRdrop(false);
+  };
+
+  const saveRec=()=>{
+    if(!rn.trim()||!ring.length)return;
+    if(editId){
+      setRecs(prev=>prev.map(r=>r.id===editId?{...r,nm:rn.trim(),sv:rs,ing:[...ring]}:r));
+    }else{
+      setRecs(prev=>[...prev,{nm:rn.trim(),sv:rs,ing:[...ring],id:Date.now()}]);
+    }
+    cancelEdit();
+  };
+
+  const startEdit=(r)=>{
+    setRn(r.nm);setRs(r.sv);setRing(r.ing.map(i=>({...i,id:Date.now()+Math.random()})));
+    setEditId(r.id);setMaking(true);setExpRec(null);
+  };
+
+  const cancelEdit=()=>{
+    setRn("");setRs(4);setRing([]);setMaking(false);setEditId(null);
+  };
+
+  const cs={
+    card:{background:"#fff",borderRadius:14,padding:16,marginBottom:12,boxShadow:"0 1px 3px rgba(0,0,0,0.06)"},
+    inp:{width:"100%",padding:"10px 12px",borderRadius:10,border:"1.5px solid #d1d5db",fontSize:14,outline:"none",boxSizing:"border-box"},
+    lbl:{fontSize:11,fontWeight:700,color:"#6b7280",display:"block",marginBottom:3},
+  };
+
+  const PBar=({v,mx,col,lab,u})=>{
+    const pct=mx>0?Math.min(v/mx*100,100):0;
+    const ov=v>mx;
+    return(
+      <div style={{marginBottom:8}}>
+        <div style={{display:"flex",justifyContent:"space-between",fontSize:12,marginBottom:3}}>
+          <span style={{fontWeight:600}}>{lab}</span>
+          <span style={{color:ov?"#ef4444":"#374151",fontWeight:ov?700:400}}>{v.toFixed(1)} / {Math.round(mx)} {u}</span>
+        </div>
+        <div style={{height:8,borderRadius:4,background:"#e5e7eb",overflow:"hidden"}}>
+          <div style={{height:"100%",width:pct+"%",background:ov?"#ef4444":col,borderRadius:4,transition:"width 0.3s"}}/>
+        </div>
+      </div>
+    );
+  };
+
+  const DList=({items,show,onPick})=>{
+    if(!items.length||!show)return null;
+    return(
+      <div style={{position:"absolute",top:"100%",left:0,right:0,background:"#fff",border:"1px solid #d1d5db",borderRadius:10,maxHeight:200,overflowY:"auto",zIndex:30,boxShadow:"0 8px 24px rgba(0,0,0,0.12)"}}>
+        {items.map((f,i)=>(
+          <div key={i} onMouseDown={()=>onPick(f)} style={{padding:"10px 12px",cursor:"pointer",borderBottom:"1px solid #f3f4f6",fontSize:13,display:"flex",justifyContent:"space-between"}}>
+            <span style={{fontWeight:500}}>{f.n}</span>
+            <span style={{color:"#9ca3af",fontSize:11}}>{f.k} kcal</span>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  const Btn=({onClick,disabled,bg,children})=>(
+    <button onClick={onClick} disabled={disabled} style={{
+      width:"100%",padding:10,borderRadius:10,border:"none",color:"#fff",fontSize:13,fontWeight:700,
+      cursor:disabled?"default":"pointer",background:disabled?"#d1d5db":bg||"#059669"
+    }}>{children}</button>
+  );
+
+  return(
+    <div style={{minHeight:"100vh",background:"#f0f2f5"}}>
+      <div style={{background:"linear-gradient(135deg,#064e3b,#059669)",padding:"16px 16px 10px",color:"#fff",position:"sticky",top:0,zIndex:50}}>
+        <div style={{maxWidth:700,margin:"0 auto"}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
+            <span style={{fontSize:24}}>🥗</span>
+            <span style={{fontSize:18,fontWeight:800}}>NutriPlan Pro</span>
+            <span style={{fontSize:11,opacity:0.6,marginLeft:"auto"}}>{F.length} alimenti</span>
+          </div>
+          <div style={{display:"flex",gap:4}}>
+            {[{id:"val",l:"📊 Valutazione"},{id:"dia",l:"📝 Diario"},{id:"ric",l:"📋 Ricette"}].map(t=>(
+              <button key={t.id} onClick={()=>setTab(t.id)} style={{
+                flex:1,padding:"8px 0",borderRadius:10,border:"none",fontSize:12,fontWeight:tab===t.id?700:500,
+                background:tab===t.id?"#fff":"rgba(255,255,255,0.2)",color:tab===t.id?"#064e3b":"#fff",cursor:"pointer"
+              }}>{t.l}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div style={{maxWidth:700,margin:"0 auto",padding:14}}>
+
+        {/* VALUTAZIONE */}
+        {tab==="val"&&<div>
+          <div style={cs.card}>
+            <div style={{fontSize:15,fontWeight:700,color:"#064e3b",marginBottom:14}}>👤 Dati Paziente</div>
+            <div style={{marginBottom:8}}>
+              <span style={cs.lbl}>Nome</span>
+              <input style={cs.inp} value={name} onChange={e=>setName(e.target.value)} placeholder="Nome paziente"/>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:8}}>
+              <div><span style={cs.lbl}>Sesso</span>
+                <select style={{...cs.inp,background:"#fff"}} value={sex} onChange={e=>setSex(e.target.value)}>
+                  <option value="M">Maschio</option><option value="F">Femmina</option>
+                </select></div>
+              <div><span style={cs.lbl}>Età</span>
+                <input style={cs.inp} type="number" value={age} onChange={e=>setAge(+e.target.value)}/></div>
+              <div><span style={cs.lbl}>Peso (kg)</span>
+                <input style={cs.inp} type="number" step="0.1" value={wt} onChange={e=>setWt(+e.target.value)}/></div>
+              <div><span style={cs.lbl}>Altezza (cm)</span>
+                <input style={cs.inp} type="number" value={ht} onChange={e=>setHt(+e.target.value)}/></div>
+            </div>
+            <div style={{marginBottom:8}}><span style={cs.lbl}>Attività</span>
+              <select style={{...cs.inp,background:"#fff"}} value={palId} onChange={e=>setPalId(e.target.value)}>
+                {PALS.map(p=><option key={p.id} value={p.id}>{p.l} (×{p.v})</option>)}
+              </select></div>
+            <div><span style={cs.lbl}>Obiettivo</span>
+              <select style={{...cs.inp,background:"#fff"}} value={goalId} onChange={e=>setGoalId(e.target.value)}>
+                {GOALS.map(x=><option key={x.id} value={x.id}>{x.l}</option>)}
+              </select></div>
+          </div>
+
+          <div style={cs.card}>
+            <div style={{fontSize:15,fontWeight:700,color:"#064e3b",marginBottom:12}}>📈 Risultati</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:12}}>
+              {[{l:"BMR",v:Math.round(bmr),u:"kcal",bg:"#ecfdf5",cl:"#065f46"},
+                {l:"TDEE",v:Math.round(tdee),u:"kcal",bg:"#ecfdf5",cl:"#065f46"},
+                {l:"TARGET",v:Math.round(tgt),u:"kcal/giorno",bg:"#fef3c7",cl:"#92400e"},
+                {l:"BMI",v:bmi.toFixed(1),u:bmiCat,bg:bmi>=25?"#fef3c7":"#ecfdf5",cl:bmiClr},
+              ].map((x,i)=>(
+                <div key={i} style={{background:x.bg,borderRadius:12,padding:12,textAlign:"center"}}>
+                  <div style={{fontSize:10,fontWeight:700,color:"#9ca3af",letterSpacing:1}}>{x.l}</div>
+                  <div style={{fontSize:22,fontWeight:800,color:x.cl}}>{x.v}</div>
+                  <div style={{fontSize:11,color:x.cl}}>{x.u}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div style={cs.card}>
+            <div style={{fontSize:15,fontWeight:700,color:"#064e3b",marginBottom:12}}>🍽️ Macronutrienti</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8}}>
+              {[{l:"Proteine",key:"p",val:pp,set:setPp,cl:"#3b82f6"},
+                {l:"Carboidrati",key:"c",val:cp,set:setCp,cl:"#f59e0b"},
+                {l:"Grassi",key:"g",val:fp,set:setFp,cl:"#ef4444"}].map(m=>(
+                <div key={m.key} style={{background:"#f9fafb",borderRadius:12,padding:12,textAlign:"center",borderTop:"3px solid "+m.cl}}>
+                  <div style={{fontSize:11,fontWeight:700,color:"#6b7280",marginBottom:6}}>{m.l}</div>
+                  <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:2,marginBottom:6}}>
+                    <input type="number" min={0} max={100} value={m.val} onChange={e=>m.set(+e.target.value)}
+                      style={{width:48,padding:4,borderRadius:6,border:"1.5px solid #d1d5db",textAlign:"center",fontWeight:800,fontSize:16,outline:"none",boxSizing:"border-box"}}/>
+                    <span style={{fontWeight:800,fontSize:16}}>%</span>
+                  </div>
+                  <div style={{fontSize:20,fontWeight:800,color:m.cl}}>{Math.round(mGr[m.key])}g</div>
+                  <div style={{fontSize:10,color:"#9ca3af"}}>{Math.round(tgt*m.val/100)} kcal</div>
+                  {m.key==="p"&&<div style={{fontSize:10,color:"#9ca3af"}}>{(mGr.p/wt).toFixed(2)} g/kg</div>}
+                </div>
+              ))}
+            </div>
+            {Math.abs(pSum-100)>0.5&&(
+              <div style={{background:"#fef2f2",borderRadius:8,padding:8,marginTop:10,fontSize:12,textAlign:"center",color:"#dc2626",fontWeight:600}}>
+                ⚠️ Totale: {pSum}% — deve essere 100%
+              </div>
+            )}
+          </div>
+        </div>}
+
+        {/* DIARIO */}
+        {tab==="dia"&&<div>
+          <div style={{...cs.card,background:"linear-gradient(135deg,#ecfdf5,#f0fdf4)"}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+              <div style={{fontSize:14,fontWeight:700,color:"#064e3b"}}>📊 Bilancio{name?" — "+name:""}</div>
+              <div style={{fontSize:20,fontWeight:800,color:dTot.k>tgt?"#ef4444":"#059669"}}>
+                {Math.round(dTot.k)}<span style={{fontSize:11,fontWeight:400}}>/{Math.round(tgt)}</span>
+              </div>
+            </div>
+            <PBar v={dTot.k} mx={tgt} col="#059669" lab="Calorie" u="kcal"/>
+            <PBar v={dTot.p} mx={mGr.p} col="#3b82f6" lab="Proteine" u="g"/>
+            <PBar v={dTot.c} mx={mGr.c} col="#f59e0b" lab="Carboidrati" u="g"/>
+            <PBar v={dTot.g} mx={mGr.g} col="#ef4444" lab="Grassi" u="g"/>
+          </div>
+
+          <div style={cs.card}>
+            <div style={{fontSize:14,fontWeight:700,color:"#064e3b",marginBottom:10}}>➕ Aggiungi Alimento</div>
+            <div style={{display:"flex",gap:4,marginBottom:10,flexWrap:"wrap"}}>
+              {MTS.map(m=>(
+                <button key={m.id} onClick={()=>setAm(m.id)} style={{
+                  flex:1,padding:"7px 0",borderRadius:8,border:am===m.id?"2px solid #059669":"2px solid #e5e7eb",
+                  background:am===m.id?"#ecfdf5":"#fff",fontSize:11,fontWeight:am===m.id?700:500,
+                  cursor:"pointer",color:"#374151",minWidth:70
+                }}>{m.e} {m.l}</button>
+              ))}
+            </div>
+            <div style={{position:"relative",marginBottom:8}}>
+              <input style={cs.inp} value={sq}
+                onChange={e=>{setSq(e.target.value);setPicked(null);setDrop(true);}}
+                onFocus={()=>setDrop(true)} onBlur={()=>setTimeout(()=>setDrop(false),200)}
+                placeholder="🔍 Cerca alimento..."/>
+              <DList items={res} show={drop&&!picked} onPick={f=>{setPicked(f);setSq(f.n);setDrop(false);}}/>
+            </div>
+            <div style={{display:"flex",gap:8,marginBottom:8}}>
+              <div style={{width:80}}>
+                <input style={{...cs.inp,textAlign:"center"}} type="number" value={qty} onChange={e=>setQty(+e.target.value)}/>
+                <div style={{fontSize:10,textAlign:"center",color:"#9ca3af",marginTop:2}}>grammi</div>
+              </div>
+              <div style={{flex:1}}>
+                <Btn onClick={addFood} disabled={!picked}>Aggiungi a {MTS.find(x=>x.id===am)?.l}</Btn>
+              </div>
+            </div>
+            {picked&&<div style={{background:"#f0fdf4",borderRadius:10,padding:10,fontSize:12,display:"flex",gap:12,flexWrap:"wrap",justifyContent:"center"}}>
+              <span style={{fontWeight:700}}>{qty}g →</span>
+              <span style={{color:"#059669",fontWeight:700}}>{Math.round(picked.k*qty/100)} kcal</span>
+              <span style={{color:"#3b82f6"}}>P {(picked.p*qty/100).toFixed(1)}g</span>
+              <span style={{color:"#f59e0b"}}>C {(picked.c*qty/100).toFixed(1)}g</span>
+              <span style={{color:"#ef4444"}}>G {(picked.g*qty/100).toFixed(1)}g</span>
+            </div>}
+          </div>
+
+          {MTS.map(m=>{
+            const items=meals[m.id];
+            if(!items.length)return null;
+            const mt=items.reduce((a,i)=>a+i.k*i.qty/100,0);
+            return(
+              <div key={m.id} style={cs.card}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+                  <div style={{fontSize:13,fontWeight:700,color:"#374151"}}>{m.e} {m.l}</div>
+                  <span style={{fontSize:13,fontWeight:700,color:"#059669"}}>{Math.round(mt)} kcal</span>
+                </div>
+                {items.map(it=>(
+                  <div key={it.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"6px 0",borderBottom:"1px solid #f3f4f6",fontSize:12}}>
+                    <div><span style={{fontWeight:500}}>{it.n}</span><span style={{color:"#9ca3af",marginLeft:6}}>{it.qty}g</span></div>
+                    <div style={{display:"flex",alignItems:"center",gap:8}}>
+                      <span style={{color:"#6b7280",fontSize:11}}>{Math.round(it.k*it.qty/100)} kcal</span>
+                      <button onClick={()=>rmFood(m.id,it.id)} style={{background:"#fef2f2",border:"none",borderRadius:6,width:24,height:24,color:"#ef4444",fontWeight:700,fontSize:14,cursor:"pointer"}}>×</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+          {Object.values(meals).every(a=>!a.length)&&<div style={{textAlign:"center",padding:30,color:"#9ca3af",fontSize:13}}>Cerca un alimento e aggiungilo a un pasto</div>}
+          {Object.values(meals).some(a=>a.length>0)&&<Btn onClick={()=>setMeals({col:[],pra:[],cen:[],spu:[]})} bg="#dc2626">🗑 Resetta giornata</Btn>}
+        </div>}
+
+        {/* RICETTARIO */}
+        {tab==="ric"&&<div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+            <div style={{fontSize:15,fontWeight:700,color:"#064e3b"}}>📋 Ricettario</div>
+            <button onClick={()=>{if(making){cancelEdit()}else{setMaking(true);setEditId(null);}}} style={{
+              padding:"8px 14px",borderRadius:10,border:"none",color:"#fff",fontSize:12,fontWeight:700,
+              cursor:"pointer",background:making?"#dc2626":"#059669"
+            }}>{making?"✕ Chiudi":"+ Nuova"}</button>
+          </div>
+
+          {making&&<div style={{...cs.card,border:"2px solid "+(editId?"#f59e0b":"#059669")}}>
+            <div style={{fontSize:13,fontWeight:700,color:editId?"#92400e":"#064e3b",marginBottom:10}}>
+              {editId?"✏️ Modifica Ricetta":"Nuova Ricetta"}
+            </div>
+            <div style={{display:"flex",gap:8,marginBottom:10}}>
+              <div style={{flex:1}}>
+                <span style={cs.lbl}>Nome</span>
+                <input style={cs.inp} value={rn} onChange={e=>setRn(e.target.value)} placeholder="es. Pasta al pesto"/>
+              </div>
+              <div style={{width:80}}>
+                <span style={cs.lbl}>Porzioni</span>
+                <input style={{...cs.inp,textAlign:"center"}} type="number" min={1} value={rs} onChange={e=>setRs(+e.target.value)}/>
+              </div>
+            </div>
+            <div style={{position:"relative",marginBottom:8}}>
+              <input style={cs.inp} value={rsq}
+                onChange={e=>{setRsq(e.target.value);setRpick(null);setRdrop(true);}}
+                onFocus={()=>setRdrop(true)} onBlur={()=>setTimeout(()=>setRdrop(false),200)}
+                placeholder="🔍 Cerca ingrediente..."/>
+              <DList items={rres} show={rdrop&&!rpick} onPick={f=>{setRpick(f);setRsq(f.n);setRdrop(false);}}/>
+            </div>
+            <div style={{display:"flex",gap:8,marginBottom:10}}>
+              <div style={{width:80}}>
+                <input style={{...cs.inp,textAlign:"center"}} type="number" value={rqty} onChange={e=>setRqty(+e.target.value)}/>
+              </div>
+              <div style={{flex:1}}>
+                <Btn onClick={addIng} disabled={!rpick} bg="#3b82f6">+ Ingrediente</Btn>
+              </div>
+            </div>
+
+            {ring.length>0&&<div>
+              <div style={{fontSize:11,fontWeight:700,color:"#6b7280",marginBottom:4}}>INGREDIENTI ({ring.length})</div>
+              {ring.map((ig,idx)=>(
+                <div key={ig.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"5px 0",borderBottom:"1px solid #f3f4f6",fontSize:12}}>
+                  <span>{ig.n} — {ig.qty}g ({Math.round(ig.k*ig.qty/100)} kcal)</span>
+                  <button onClick={()=>setRing(prev=>prev.filter((_,j)=>j!==idx))} style={{background:"none",border:"none",cursor:"pointer",color:"#ef4444",fontSize:16}}>×</button>
+                </div>
+              ))}
+              {rTot&&<div style={{background:"#eff6ff",borderRadius:10,padding:10,marginTop:8,fontSize:12,display:"flex",gap:10,flexWrap:"wrap",justifyContent:"center"}}>
+                <span style={{fontWeight:700}}>Per porzione ({Math.round(rTot.w/(rs||1))}g):</span>
+                <span style={{color:"#059669",fontWeight:700}}>{Math.round(rTot.k/(rs||1))} kcal</span>
+                <span style={{color:"#3b82f6"}}>P {(rTot.p/(rs||1)).toFixed(1)}g</span>
+                <span style={{color:"#f59e0b"}}>C {(rTot.c/(rs||1)).toFixed(1)}g</span>
+                <span style={{color:"#ef4444"}}>G {(rTot.g/(rs||1)).toFixed(1)}g</span>
+              </div>}
+            </div>}
+
+            <div style={{display:"flex",gap:8,marginTop:10}}>
+              {editId&&<button onClick={cancelEdit} style={{flex:1,padding:10,borderRadius:10,border:"2px solid #d1d5db",background:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",color:"#6b7280"}}>Annulla</button>}
+              <div style={{flex:1}}>
+                <Btn onClick={saveRec} disabled={!rn.trim()||!ring.length} bg={editId?"#f59e0b":"#059669"}>
+                  {editId?"✏️ Aggiorna Ricetta":"💾 Salva Ricetta"}
+                </Btn>
+              </div>
+            </div>
+          </div>}
+
+          {!recs.length&&!making&&<div style={{textAlign:"center",padding:30,color:"#9ca3af",fontSize:13}}>Nessuna ricetta. Tocca "+ Nuova" per creare!</div>}
+
+          {recs.map(r=>{
+            const t=r.ing.reduce((a,i)=>({k:a.k+i.k*i.qty/100,p:a.p+i.p*i.qty/100,c:a.c+i.c*i.qty/100,g:a.g+i.g*i.qty/100}),{k:0,p:0,c:0,g:0});
+            const sv=r.sv||1;const isO=expRec===r.id;
+            return(
+              <div key={r.id} onClick={()=>setExpRec(isO?null:r.id)} style={{...cs.card,cursor:"pointer",border:isO?"2px solid #059669":"2px solid transparent"}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                  <div style={{fontSize:14,fontWeight:700}}>{r.nm}</div>
+                  <span style={{fontSize:11,color:"#9ca3af"}}>{r.ing.length} ing · {sv} porz</span>
+                </div>
+                <div style={{display:"flex",gap:10,marginTop:6,fontSize:12}}>
+                  <span style={{color:"#059669",fontWeight:700}}>{Math.round(t.k/sv)} kcal</span>
+                  <span style={{color:"#3b82f6"}}>P {(t.p/sv).toFixed(1)}g</span>
+                  <span style={{color:"#f59e0b"}}>C {(t.c/sv).toFixed(1)}g</span>
+                  <span style={{color:"#ef4444"}}>G {(t.g/sv).toFixed(1)}g</span>
+                  <span style={{color:"#9ca3af"}}>/ porz</span>
+                </div>
+                {isO&&<div style={{marginTop:8,paddingTop:8,borderTop:"1px solid #e5e7eb"}}>
+                  {r.ing.map((ig,i)=><div key={i} style={{fontSize:11,color:"#6b7280",padding:"2px 0"}}>{ig.n} — {ig.qty}g ({Math.round(ig.k*ig.qty/100)} kcal)</div>)}
+                  <div style={{display:"flex",gap:8,marginTop:10}}>
+                    <button onClick={e=>{e.stopPropagation();startEdit(r);}} style={{
+                      flex:1,padding:"8px 12px",borderRadius:8,border:"none",background:"#fef3c7",
+                      color:"#92400e",fontSize:12,fontWeight:600,cursor:"pointer"
+                    }}>✏️ Modifica</button>
+                    <button onClick={e=>{e.stopPropagation();setRecs(prev=>prev.filter(x=>x.id!==r.id));setExpRec(null);}} style={{
+                      flex:1,padding:"8px 12px",borderRadius:8,border:"none",background:"#fef2f2",
+                      color:"#dc2626",fontSize:12,fontWeight:600,cursor:"pointer"
+                    }}>🗑 Elimina</button>
+                  </div>
+                </div>}
+              </div>
+            );
+          })}
+        </div>}
+
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
